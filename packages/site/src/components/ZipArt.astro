@@ -1,0 +1,19 @@
+---
+// The ZIP: a lime page with a folded corner and a zipper down the middle. The ZIP section shows it large and the
+// hero's result card small, so both read as the same file. Its colours are fixed: it looks the same on every ground.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const teeth = Array.from({ length: 9 }, (_, i) => ({ x: i % 2 ? 100 : 88, y: 16 + i * 12 }));
+---
+
+<svg viewBox="0 0 200 250" class={className} aria-hidden="true">
+  <path d="M24 8h112l48 48v178a8 8 0 0 1-8 8H24a8 8 0 0 1-8-8V16a8 8 0 0 1 8-8Z" fill="#dafa9c" stroke="#0f0f0f" stroke-width="6" stroke-linejoin="round"></path>
+  <path d="M136 8v40a8 8 0 0 0 8 8h40" fill="none" stroke="#0f0f0f" stroke-width="6" stroke-linejoin="round"></path>
+  <g fill="#0f0f0f">
+    {teeth.map(({ x, y }) => <rect x={x} y={y} width="12" height="8" rx="2" />)}
+    <rect x="82" y="128" width="36" height="46" rx="6"></rect>
+  </g>
+  <rect x="92" y="146" width="16" height="18" rx="3" fill="#dafa9c"></rect>
+</svg>

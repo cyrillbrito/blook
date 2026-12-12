@@ -8,9 +8,9 @@ Comes from `manifest.name`: **Blook**.
 
 ## Summary (manifest `description`, max 132 characters)
 
-From `packages/extension/wxt.config.ts`, 131 characters. The store shows the summary of the published ZIP.
+From `packages/extension/wxt.config.ts`, 130 characters. The store shows the summary of the published ZIP.
 
-> Record your browser while you talk: page replay, network, console and your voice in one local ZIP for developers and coding agents.
+> Record what you do and say in Chrome: the page, network, console and your voice in one local ZIP for developers and coding agents.
 
 ## Category
 
@@ -19,7 +19,7 @@ Developer Tools. Language: English.
 ## Detailed description
 
 ```text
-Blook records what happens in your browser while you talk, so a developer or a coding agent can replay it later.
+Blook records what you do and say in your browser, so a developer or a coding agent can replay it later: to fix a bug, or to turn a flow into a test.
 
 Click the Blook icon and press Record, use your web app, and narrate: walk through a flow, point with the mouse, describe a bug. Press Stop and download one ZIP file with everything that happened.
 

@@ -1,0 +1,56 @@
+---
+// The home page's header: the logo, section links, the theme toggle and Add to Chrome. Sticky, with one hairline.
+import iconUrl from '@blook/ui/icon.svg?url';
+import chrome from '../assets/chrome.svg';
+import Icon from './Icon.astro';
+import { REPO_URL, STORE_URL } from '../links';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const link = 'rounded-control text-ink hover:underline underline-offset-4';
+---
+
+<header class="sticky top-0 z-10 border-b border-rule bg-page">
+  <nav class="mx-auto flex h-16 max-w-7xl items-center gap-6 px-6 text-base font-medium whitespace-nowrap" aria-label="Main">
+    <a href={`${base}#top`} class="mr-auto flex items-center gap-2 rounded-control text-xl font-medium tracking-tight">
+      <img src={iconUrl} alt="" width="24" height="24" />
+      Blook
+    </a>
+    <div class="hidden items-center gap-6 md:flex">
+      <a class={link} href="#replay">Replay</a>
+      <a class={link} href="#agents">Agents</a>
+      <a class={link} href="#zip">Format</a>
+      <a class={link} href={`${base}viewer/`}>Viewer</a>
+      <a class:list={[link, 'flex items-center gap-1.5']} href={REPO_URL}><Icon name="github" class="size-4.5" />GitHub</a>
+    </div>
+    <button
+      type="button"
+      data-theme-toggle
+      class="grid size-11 cursor-pointer place-items-center rounded-control border border-rule-strong hover:bg-page-raised"
+      aria-label="Dark theme"
+      aria-pressed="false"
+    >
+      <span class="hidden dark:block"><Icon name="sun" class="size-4.5" /></span>
+      <span class="block dark:hidden"><Icon name="moon" class="size-4.5" /></span>
+    </button>
+    <a
+      href={STORE_URL}
+      class="hidden h-11 items-center gap-2 rounded-control bg-lime px-4 text-lime-ink hover:bg-lime-hover sm:flex"
+    >
+      <img src={chrome.src} alt="" width="20" height="20" />Add to Chrome
+    </a>
+  </nav>
+</header>
+
+<script>
+  // The theme toggle: flips <html data-theme>, remembers it, and tells screen readers whether dark is on.
+  const root = document.documentElement;
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
+    const sync = () => button.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+    sync();
+    button.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('blook-theme', root.dataset.theme);
+      sync();
+    });
+  }
+</script>

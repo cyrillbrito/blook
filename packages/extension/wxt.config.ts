@@ -16,7 +16,7 @@ export default defineConfig({
     // One version for the product, in the root package.json.
     version: root.version,
     description:
-      'Record your browser while you talk: page replay, network, console and your voice in one local ZIP for developers and coding agents.',
+      'Record what you do and say in Chrome: the page, network, console and your voice in one local ZIP for developers and coding agents.',
     permissions: ['debugger', 'storage', 'offscreen', 'scripting', 'unlimitedStorage', 'downloads'],
     host_permissions: ['<all_urls>'],
     // Chrome 125: debugger child sessions (lib/capture/cdp.ts). It also keeps the worker alive while attached (118).

@@ -1,227 +1,156 @@
 ---
 import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import timeline from '../../../store/images/screenshot-1-timeline.png';
-import popup from '../../../store/images/screenshot-4-popup.png';
-import badge from '../../../store/images/chrome-web-store-badge.png';
-import { STORE_URL as store } from '../links';
+import SiteHeader from '../components/SiteHeader.astro';
+import HeroStory from '../components/HeroStory.astro';
+import ZipArt from '../components/ZipArt.astro';
+import Icon from '../components/Icon.astro';
+import iconUrl from '@blook/ui/icon.svg?url';
+import chrome from '../assets/chrome.svg';
+// The viewer on a real recording of the checkout demo (packages/store/demo-checkout), selected on the console error.
+import replay from '../assets/replay-checkout.png';
+import { REPO_URL as repo, STORE_URL as store } from '../links';
 // One version for the product, in the root package.json: the release the site was built from.
 import root from '../../../../package.json' with { type: 'json' };
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const repo = 'https://github.com/cyrillbrito/blook';
 const install = 'curl -fsSL https://raw.githubusercontent.com/cyrillbrito/blook/main/install.sh | sh';
 
-// The bundle folder, as `unzip -l` would list it. `audio` files get the waveform icon, the rest the JSON one.
+// The bundle folder, as `unzip -l` would list it (docs/bundle-format.md).
 const files = [
   ['session.json', 'Start here: the page, the time, the counts'],
-  ['timeline.json', 'Every event in one list, by time'],
-  ['rrweb.json', 'The DOM replay'],
-  ['network.json', 'Requests and responses, with bodies'],
+  ['timeline.json', 'Every event in one list'],
+  ['rrweb.json', 'The page, to replay'],
+  ['network.json', 'Requests and responses'],
   ['websockets.json', 'Connections and frames'],
-  ['console.json', 'Logs, errors and exceptions'],
+  ['console.json', 'Logs and errors'],
   ['transcript.json', 'Your words, each with its time'],
-  ['audio/', 'Your microphone, in WebM chunks'],
+  ['audio/', 'Your microphone'],
 ];
 
-// The jobs one recording serves, from packages/videos/MESSAGING.md. Icons are Lucide paths (ISC): bug, ticket, list-checks, server.
-const jobs: { title: string; icon: string[] }[] = [
-  {
-    title: 'Report a bug to an agent',
-    icon: [
-      'm8 2 1.88 1.88', 'M14.12 3.88 16 2', 'M9 7.13v-1a3.003 3.003 0 1 1 6 0v1',
-      'M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6', 'M12 20v-9',
-      'M6.53 9C4.6 8.8 3 7.1 3 5', 'M6 13H2', 'M3 21c0-2.1 1.7-3.9 3.8-4', 'M20.97 5c0 2.1-1.6 3.8-3.5 4', 'M22 13h-4', 'M17.2 17c2.1.1 3.8 1.9 3.8 4',
-    ],
-  },
-  {
-    title: 'File a bug anyone can replay',
-    icon: ['M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z', 'M13 5v2', 'M13 17v2', 'M13 11v2'],
-  },
-  {
-    title: 'Turn a flow into an E2E test',
-    icon: ['m3 17 2 2 4-4', 'm3 7 2 2 4-4', 'M13 6h8', 'M13 12h8', 'M13 18h8'],
-  },
-  {
-    title: 'Test the backend with real traffic',
-    icon: ['M4 2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z', 'M4 14h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Z', 'M6 6h.01', 'M6 18h.01'],
-  },
-];
+// The terminal in the agents section, as HTML: the CLI's and jq's real output on the recorded checkout demo.
+const term = `<span class="hidden sm:inline"><span class="text-term-dim"># what is in the recording</span>
+<span class="text-term-prompt">$</span> blook info bug.zip
+{ <span class="text-term-key">"duration"</span>: <span class="text-term-str">"00:20.996"</span>, <span class="text-term-key">"url"</span>: <span class="text-term-str">"http://localhost:4318/checkout"</span>, … }
 
-// What a recording holds. Icons are Lucide paths (ISC): mic, app-window, mouse-pointer-click, arrow-left-right, radio, terminal.
-const holds: { title: string; text: string; icon: string[] }[] = [
-  {
-    title: 'Your voice',
-    text: 'Every word you say, with its time, right next to the click it describes.',
-    icon: ['M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z', 'M19 10v2a7 7 0 0 1-14 0v-2', 'M12 19v3'],
-  },
-  {
-    title: 'The real page',
-    text: 'Not a video: the elements, styles and text, rebuilt at any moment.',
-    icon: ['M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z', 'M2 8h20', 'M6 4v4', 'M10 4v4'],
-  },
-  {
-    title: 'Clicks, typing and scrolls',
-    text: 'Every action with the element it hit, plus navigations and new tabs.',
-    icon: ['m9 9 5 12 1.8-5.2L21 14Z', 'M7.2 2.2 8 5.1', 'm5.1 8-2.9-.8', 'M14 4.1 12 6', 'm6 12-1.9 2'],
-  },
-  {
-    title: 'Network',
-    text: 'Every HTTP request and response, with the API bodies.',
-    icon: ['M8 3 4 7l4 4', 'M4 7h16', 'm16 21 4-4-4-4', 'M20 17H4'],
-  },
-  {
-    title: 'WebSockets',
-    text: 'Every connection, and every frame sent and received.',
-    icon: [
-      'M4.9 19.1C1 15.2 1 8.8 4.9 4.9', 'M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5', 'M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z',
-      'M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5', 'M19.1 4.9C23 8.8 23 15.1 19.1 19',
-    ],
-  },
-  {
-    title: 'Console',
-    text: 'Logs, errors and uncaught exceptions, with where they came from.',
-    icon: ['m4 17 6-6-6-6', 'M12 19h8'],
-  },
-];
+</span><span class="text-term-dim"># every console error, with its time</span>
+<span class="text-term-prompt">$</span> jq -c '.[] | select(.source=="console" and .level=="error") | {t, text}' console.json
+{ <span class="text-term-key">"t"</span>: 13880, <span class="text-term-key">"text"</span>: <span class="text-term-err">"Payment failed (500): Missing field: card_token"</span> }
 
-// Lucide file-braces and audio-lines (ISC), for the ZIP's file tiles.
-const jsonIcon = [
-  'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z', 'M14 2v4a2 2 0 0 0 2 2h4',
-  'M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1', 'M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1',
-];
-const audioIcon = ['M2 10v3', 'M6 6v11', 'M10 3v18', 'M14 8v7', 'M18 5v13', 'M22 10v3'];
+<span class="text-term-dim"># what the mouse was over</span>
+<span class="text-term-prompt">$</span> blook pointer bug.zip 00:13.7
+{ <span class="text-term-key">"tag"</span>: <span class="text-term-str">"button"</span>, <span class="text-term-key">"id"</span>: <span class="text-term-str">"paybtn"</span>, <span class="text-term-key">"text"</span>: <span class="text-term-str">"Paying…"</span> }
 
-const link = 'underline underline-offset-2 hover:text-accent-strong';
-const h2 = 'text-3xl font-semibold tracking-tight text-balance sm:text-4xl lg:text-5xl';
-const section = 'border-t border-line py-16 sm:py-24';
-// A two-column section: the heading and its sentence on the left, the content on the right.
-const split = 'grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]';
-const copyBtn =
-  'shrink-0 cursor-pointer border-l border-line-strong px-4 text-sm font-medium -outline-offset-2 hover:bg-line active:bg-line-strong';
-const addBtn =
-  'inline-flex items-center gap-2.5 rounded-card bg-fg px-5 py-3 font-medium text-white hover:bg-accent-strong';
-const shot = 'rounded-card border border-line shadow-sm';
+<span class="text-term-dim"># the page at that moment</span>
+<span class="text-term-prompt">$</span> blook screenshot bug.zip 00:13.7`;
+
+const wrap = 'mx-auto max-w-7xl px-6';
+const h2 = 'font-display text-section font-medium tracking-display text-balance';
+const primary = 'inline-flex h-12 items-center justify-center gap-2.5 rounded-control bg-lime px-6 font-medium text-lime-ink hover:bg-lime-hover';
+const secondary = 'inline-flex h-12 items-center justify-center gap-2.5 rounded-control bg-page-raised px-6 font-medium text-ink hover:bg-rule';
+const link =
+  'inline-flex items-center gap-2 rounded-control font-medium underline decoration-rule-strong underline-offset-4 hover:decoration-current';
 ---
 
-<Base title="Blook: record your browser while you talk" description="A Chrome extension that records a narrated browser session into one local ZIP, for a developer or a coding agent to replay.">
-  <main class="mx-auto max-w-5xl px-5">
-    <section class="py-14 sm:py-20">
-      <div class="grid items-center gap-x-16 gap-y-12 md:grid-cols-[minmax(0,1fr)_auto]">
-        <div>
-          <h1 class="text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">Record your browser while you talk.</h1>
-          <p class="mt-6 max-w-xl text-lg text-muted">
-            A Chrome extension that saves the page, the network, the console and your voice in one ZIP, for a developer or a coding agent.
-          </p>
+<Base
+  title="Blook: record what you do and say in the browser"
+  description="A free Chrome extension that saves the page, network, console and your voice in one ZIP. Replay it, or let a coding agent fix a bug or write a test."
+>
+  <SiteHeader />
+  <main id="top">
+    <section class:list={[wrap, 'grid gap-x-6 gap-y-10 pt-10 pb-12 sm:pt-14 lg:h-hero lg:grid-cols-12 lg:pb-16']} aria-labelledby="hero-h">
+      <div class="lg:col-span-5">
+        <p class="text-sm text-ink-muted">
+          Free and open source. <a class="rounded-control text-ink underline decoration-rule-strong underline-offset-4" href={`${repo}/releases/tag/v${root.version}`}
+            >Version {root.version}</a
+          >
+        </p>
+        <h1 id="hero-h" class="mt-4 font-display text-hero font-medium tracking-display text-balance">Record what you do and say</h1>
+        <p class="mt-6 text-lg sm:text-xl">
+          <span class="block">The page, network, console and your voice, in one ZIP.</span>
+          <span class="mt-2 block">Replay it, or let an agent fix a bug or write a test.</span>
+        </p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a class={primary} href={store}><img src={chrome.src} alt="" width="20" height="20" />Add to Chrome</a>
+          <a class={secondary} href={repo}><Icon name="github" />GitHub</a>
         </div>
-        <!-- The toolbar popup at its real size (a 2x screenshot): where a recording starts. The page's LCP image. -->
-        <Picture
-          src={popup}
-          formats={['avif', 'webp']}
-          width={popup.width / 2}
-          densities={[1, 2]}
-          priority
-          alt="The Blook popup: a Start recording button for this tab, the Microphone and Mask inputs and text switches, All recordings and Open bundle"
-          class:list={[shot, 'shadow-card']}
-          pictureAttributes={{ class: 'justify-self-center' }}
-        />
       </div>
-      <div class="mt-10">
-        <a class={addBtn} href={store}>
-          <!-- Lucide chromium (ISC) -->
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true">
-            <path d="M10.88 21.94 15.46 14" /><path d="M21.17 8H12" /><path d="M3.95 6.06 8.54 14" /><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="4" />
-          </svg>
-          Add to Chrome
-        </a>
-        <p class="mt-4 text-muted">
-          Free, from the Chrome Web Store. For coding agents, <a class={link} href="#install">install the CLI and skill</a>. Got a recording? <a
-            class={link}
-            href={`${base}viewer/`}>Open it in the viewer</a
+      <div class="lg:col-span-6 lg:col-start-7 xl:col-span-7 xl:col-start-6">
+        <HeroStory />
+      </div>
+    </section>
+
+    <section id="replay" class="scroll-mt-16 py-24 lg:py-32" aria-labelledby="replay-h">
+      <div class={wrap}>
+        <h2 id="replay-h" class:list={[h2, 'max-w-4xl']}>
+          Blook replays it all in sync. <span class="text-ink-muted">Pick any line and the page jumps there.</span>
+        </h2>
+        <a class:list={[link, 'mt-8']} href={`${base}viewer/`}>Open a recording in the web viewer<Icon name="arrow" class="size-4" /></a>
+        <div class="relative mt-12 h-88 overflow-hidden rounded-card bg-lit px-3 pt-3 sm:h-120 sm:px-6 sm:pt-6 lg:h-140 lg:px-10 lg:pt-10">
+          <Picture
+            src={replay}
+            formats={['avif', 'webp']}
+            widths={[640, 1280, 1920, replay.width]}
+            sizes="(min-width: 1280px) 1200px, calc(100vw - 3rem)"
+            alt="The Blook viewer on a recorded checkout: the replayed page on the left with Paying on its button; on the right the timeline of speech, clicks and inputs, with the failed POST /api/pay and its console error, Payment failed (500): Missing field: card_token, selected and explained below"
+            class="w-full min-w-176 rounded-t-card shadow-card"
+          />
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-linear-to-b from-transparent to-page"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="agents" class="scroll-mt-16 bg-page-raised py-24 lg:py-32" aria-labelledby="agents-h">
+      <div class:list={[wrap, 'grid gap-x-6 gap-y-12 lg:grid-cols-12']}>
+        <div class="lg:col-span-5">
+          <h2 id="agents-h" class={h2}>Blook for coding agents</h2>
+          <p class="mt-6 text-lg">
+            Hand your agent the ZIP. The skill reads the JSON with jq, and the CLI rebuilds the page, so the agent sees the screen and the element under
+            the mouse at any second.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+            <a class={link} href="#install">Install the CLI<Icon name="arrow" class="size-4" /></a>
+            <a class={link} href={`${repo}/tree/main/skills/blook`}><Icon name="github" class="size-4.5" />Read the skill</a>
+          </div>
+        </div>
+        <!-- Real output: the CLI and jq on the recorded checkout demo. -->
+        <div
+          class="overflow-hidden rounded-card border border-term-rule bg-term font-mono text-sm leading-7 text-term-ink lg:col-span-6 lg:col-start-7 lg:text-base"
+          role="img"
+          aria-label="A terminal: an agent runs blook info, a jq query for console errors that returns Payment failed (500): Missing field: card_token, and blook pointer at 13.7 seconds, which returns the Pay button"
+        >
+          <div class="flex h-10 items-center gap-2 border-b border-term-rule px-4 text-xs text-term-dim" aria-hidden="true">
+            <i class="size-2.5 rounded-full bg-term-rule"></i><i class="size-2.5 rounded-full bg-term-rule"></i><i
+              class="size-2.5 rounded-full bg-term-rule"></i>
+            <span class="ml-1">your agent</span>
+          </div>
+          <pre
+            class="p-5 break-words whitespace-pre-wrap sm:p-7"
+            aria-hidden="true"
+            set:html={term}></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="zip" class="scroll-mt-16 bg-flip py-24 text-flip-ink lg:py-32" aria-labelledby="zip-h">
+      <div class={wrap}>
+        <h2 id="zip-h" class={h2}>One ZIP of plain JSON</h2>
+        <p class="mt-6 max-w-3xl text-lg">
+          Seven JSON files and your audio, readable by any person, script or agent. Each event has a <code class="font-mono">t</code>, the milliseconds
+          since you pressed Record. Details: <a class="rounded-control underline underline-offset-4" href={`${repo}/blob/main/docs/bundle-format.md`}
+            >the bundle format</a
           >.
         </p>
-      </div>
-    </section>
-
-    <section class={section}>
-      <h2 class={h2}>What a recording holds</h2>
-      <ul class="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-        {
-          holds.map(({ title, text, icon }, i) => (
-            <li>
-              <span class="inline-flex size-12 items-center justify-center rounded-card bg-accent-soft text-accent">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-6" aria-hidden="true">
-                  {icon.map((d) => <path d={d} />)}
-                </svg>
-              </span>
-              <h3 class="mt-4 text-xl font-semibold">
-                {title}
-                {i === 0 && <span class="ml-2 rounded-control bg-accent px-2 py-0.5 align-middle text-sm font-medium text-white">transcribed</span>}
-              </h3>
-              <p class="mt-2 text-muted">{text}</p>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="mt-16 max-w-3xl text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-        All on one clock: the sentence, the click, the failed request and the error line up.
-      </p>
-      <Picture
-        src={timeline}
-        formats={['avif', 'webp']}
-        widths={[640, 960, timeline.width]}
-        sizes="(min-width: 1024px) 984px, calc(100vw - 2.5rem)"
-        alt="The Blook viewer: the page replay in a browser window on the left; on the right the timeline of speech, clicks, requests and WebSocket messages, with a failed POST and its console error selected and explained below"
-        class:list={[shot, 'mt-10 w-full']}
-      />
-      <p class="mt-6 max-w-3xl text-muted">
-        Open it in the extension's Replay page or the <a class={link} href={`${base}viewer/`}>web viewer</a>. Pick a row and the replay jumps to that
-        moment, with a plain summary first and the raw JSON one click away. It works from the keyboard too: Space plays, the arrow keys step and move
-        through a list.
-      </p>
-    </section>
-
-    <section class={section}>
-      <div class="grid items-center gap-x-16 gap-y-12 lg:grid-cols-[auto_minmax(0,1fr)]">
-        <figure class="justify-self-center text-center">
-          <!-- A ZIP drawn from the tokens: a page with a folded corner and a zipper down the middle. -->
-          <svg viewBox="0 0 200 250" class="w-48 sm:w-56" aria-hidden="true">
-            <path d="M24 8h112l48 48v178a8 8 0 0 1-8 8H24a8 8 0 0 1-8-8V16a8 8 0 0 1 8-8Z" class="fill-surface stroke-line-strong" stroke-width="3" />
-            <path d="M136 8v40a8 8 0 0 0 8 8h40" class="fill-surface-sunken stroke-line-strong" stroke-width="3" stroke-linejoin="round" />
-            {
-              Array.from({ length: 9 }, (_, i) => (
-                <rect x={i % 2 ? 100 : 88} y={16 + i * 12} width="12" height="8" rx="2" class="fill-accent" />
-              ))
-            }
-            <rect x="82" y="128" width="36" height="46" rx="6" class="fill-accent" />
-            <rect x="92" y="146" width="16" height="18" rx="3" class="fill-surface" />
-          </svg>
-          <figcaption class="mt-4 font-mono text-sm text-muted">blook-2026-11-03_21-12-51.zip</figcaption>
-        </figure>
-        <div>
-          <h2 class={h2}>One ZIP of plain JSON</h2>
-          <p class="mt-4 max-w-2xl text-lg text-muted">
-            No video inside: the replay rebuilds the page, so a recording stays small. Every event has a <code>t</code>, the milliseconds since
-            Record. Details: <a class={link} href={`${repo}/blob/main/docs/bundle-format.md`}>the bundle format</a>.
-          </p>
-          <ul class="mt-8 grid gap-3 sm:grid-cols-2">
+        <div class="mt-12 grid items-center gap-x-6 gap-y-8 lg:grid-cols-12">
+          <ZipArt class="hidden w-full max-w-56 justify-self-center lg:col-span-4 lg:block" />
+          <ul class="grid gap-3 sm:grid-cols-2 lg:col-span-8">
             {
               files.map(([name, what]) => (
-                <li class="flex items-start gap-3 rounded-card border border-line bg-surface-muted p-3">
-                  <span class="mt-0.5 shrink-0 text-accent">
-                    {name === 'audio/' ? (
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" class="size-5" aria-hidden="true">
-                        {audioIcon.map((d) => <path d={d} />)}
-                      </svg>
-                    ) : (
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true">
-                        {jsonIcon.map((d) => <path d={d} />)}
-                      </svg>
-                    )}
-                  </span>
+                <li class="flex gap-3 rounded-card border border-flip-rule bg-flip-raised px-4 py-3.5">
+                  <Icon name={name === 'audio/' ? 'audio' : 'json'} class="mt-0.5 size-5.5" />
                   <span class="min-w-0">
-                    <span class="block font-mono text-sm font-medium">{name}</span>
-                    <span class="block text-sm text-muted">{what}</span>
+                    <span class="block font-mono font-medium">{name}</span>
+                    <span class="block text-flip-muted">{what}</span>
                   </span>
                 </li>
               ))
@@ -230,120 +159,89 @@ const shot = 'rounded-card border border-line shadow-sm';
         </div>
       </div>
     </section>
-
-    <section class={section}>
-      <div>
-        <h2 class={h2}>Nothing leaves your computer</h2>
-        <p class="mt-4 max-w-2xl text-lg text-muted">
-          Blook has no server, no account and no tracking. Recording and replay run in your browser, and a recording is a ZIP on your disk. It goes only where
-          you send it.
-        </p>
-        <ul class="mt-6 max-w-2xl list-disc space-y-2 pl-5 text-muted">
-          <li>It records only the tab you start it on, and tabs opened from it, between Record and Stop.</li>
-          <li>The <a class={link} href={`${base}viewer/`}>web viewer</a> opens a ZIP in your browser tab and uploads nothing.</li>
-          <li>
-            Transcription is the one opt-in exception: with your own OpenRouter key, the audio goes to OpenRouter. Without one, the CLI transcribes
-            later on your machine with whisper.cpp.
-          </li>
-          <li>An option masks typed text and page text in the replay.</li>
-        </ul>
-        <p class="mt-6 text-muted">More in the <a class={link} href={`${repo}/blob/main/PRIVACY.md`}>privacy policy</a>.</p>
-      </div>
-    </section>
-
-    <section class:list={[section, split]}>
-      <div>
-        <h2 class={h2}>Made for coding agents</h2>
-        <p class="mt-4 text-lg text-muted">
-          Give the agent the ZIP and ask. The <code>blook</code> skill reads the JSON with <code>jq</code>, and the <code>blook</code> CLI replays
-          the page to show what it looked like and what the mouse was over at any moment. The agent reads only what it needs.
-        </p>
-        <p class="mt-4 text-muted">
-          Reference: <a class={link} href={`${repo}/tree/main/packages/cli#readme`}>the CLI</a> and <a
-            class={link}
-            href={`${repo}/tree/main/skills/blook`}>the skill</a
-          >.
-        </p>
-      </div>
-      <pre class="min-w-0 self-start overflow-x-auto rounded-card border border-line bg-surface-muted px-4 py-3 font-mono text-sm"><code><span class="text-muted"># what the mouse was over at 18.5 s</span>
-blook pointer    blook-2026-11-03_21-12-51.zip 00:18.5
-<span class="text-muted"># the page at that moment, as a PNG</span>
-blook screenshot blook-2026-11-03_21-12-51.zip 00:18.5
-<span class="text-muted"># the DOM, or re-run the transcript locally</span>
-blook dom        blook-2026-11-03_21-12-51.zip 00:18.5
-blook transcribe blook-2026-11-03_21-12-51.zip</code></pre>
-    </section>
-
-    <section class={section}>
-      <h2 class={h2}>One recording, many jobs</h2>
-      <ul class="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-        {
-          jobs.map(({ title, icon }) => (
-            <li class="flex items-center gap-4">
-              <span class="inline-flex size-12 shrink-0 items-center justify-center rounded-card bg-accent-soft text-accent">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-6" aria-hidden="true">
-                  {icon.map((d) => <path d={d} />)}
-                </svg>
-              </span>
-              <h3 class="font-semibold text-balance">{title}</h3>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
-    <section id="install" class:list={[section, 'scroll-mt-4']}>
-      <h2 class={h2}>Install</h2>
-      <p class="mt-4 text-lg text-muted">The extension from the Chrome Web Store, and one command for coding agents.</p>
-      <div class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-8 md:grid-cols-2">
-        <div>
-          <p class="font-medium">To record, add the extension:</p>
-          <ol class="mt-2 list-decimal space-y-1 pl-5 text-muted">
-            <li>Open <a class={link} href={store}>Blook on the Chrome Web Store</a>.</li>
-            <li>Click <strong class="font-medium text-fg">Add to Chrome</strong>.</li>
-            <li>Pin Blook from the puzzle icon, and click it to start recording, or press Alt+Shift+R.</li>
-          </ol>
-          <!-- The official badge (developer.chrome.com/docs/webstore/branding): unmodified, and always links to the listing. -->
-          <a href={store} class="mt-5 -ml-3 inline-block rounded-control">
-            <img src={badge.src} width={badge.width / 2} height={badge.height / 2} alt="Available in the Chrome Web Store" />
-          </a>
-          <p class="mt-4 text-muted">Chrome keeps it up to date.</p>
-        </div>
-        <div>
-          <p class="font-medium">For a coding agent to read recordings, on macOS or Linux x64:</p>
-          <div class="mt-2 flex items-stretch overflow-hidden rounded-card border border-line-strong bg-surface-sunken">
-            <pre class="min-w-0 flex-1 overflow-x-auto px-4 py-3 font-mono text-sm"><code>{install}</code></pre>
-            <button type="button" data-copy={install} class={copyBtn}>Copy</button>
-            <span role="status" class="sr-only"></span>
-          </div>
-          <p class="mt-4 text-muted">Then give your agent a recording's ZIP.</p>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <footer class="border-t border-line">
-    <div class="mx-auto flex max-w-5xl flex-wrap gap-x-6 gap-y-2 px-5 py-8 text-sm text-muted">
-      <span>Blook is free and open source. Chrome only.</span>
-      <a class={link} href={`${repo}/releases/tag/v${root.version}`}>v{root.version} release notes</a>
-      <a class={link} href={store}>Chrome Web Store</a>
-      <a class={link} href={repo}>GitHub</a>
-      <a class={link} href={`${repo}/issues`}>Issues</a>
+  <footer id="install" class="scroll-mt-16 pt-24 lg:pt-32" aria-labelledby="install-h">
+    <div class={wrap}>
+      <h2 id="install-h" class={h2}>Install Blook</h2>
+      <div class="mt-12 grid gap-5 md:grid-cols-2">
+        <div class="flex flex-col gap-3 rounded-card border border-rule bg-page-raised p-6 sm:p-8">
+          <img src={chrome.src} alt="" width="36" height="36" class="mb-2" />
+          <h3 class="text-xl font-medium">Record in Chrome</h3>
+          <p class="text-ink-muted">Free on the Chrome Web Store. Press Alt+Shift+R to start.</p>
+          <a class:list={[primary, 'mt-auto']} href={store}><img src={chrome.src} alt="" width="20" height="20" />Add to Chrome</a>
+        </div>
+        <div class="flex flex-col gap-3 rounded-card border border-rule bg-page-raised p-6 sm:p-8">
+          <Icon name="terminal" class="mb-2 size-9" />
+          <h3 class="text-xl font-medium">Let your agent read recordings</h3>
+          <p class="text-ink-muted">The CLI and the skill, on macOS or Linux x64.</p>
+          <div class="mt-auto flex min-h-12 items-stretch overflow-hidden rounded-control border border-rule-strong bg-page">
+            <code class="min-w-0 flex-1 px-4 py-3 font-mono text-sm break-all">{install}</code>
+            <button
+              type="button"
+              data-copy={install}
+              class="flex shrink-0 cursor-pointer items-center gap-1.5 border-l border-rule-strong px-4 text-sm font-medium -outline-offset-2 hover:bg-page-raised"
+            >
+              <Icon name="copy" class="size-4" /><span>Copy</span>
+            </button>
+            <span role="status" class="sr-only"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-24 grid gap-10 border-b border-rule pb-12 sm:grid-cols-2 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <a href={`${base}#top`} class="inline-flex items-center gap-2 rounded-control text-xl font-medium tracking-tight">
+            <img src={iconUrl} alt="" width="24" height="24" />Blook
+          </a>
+          <p class="mt-4 text-lg">A Chrome extension and CLI by Cyrill Brito.</p>
+        </div>
+        <nav class="grid grid-cols-3 gap-6 text-sm lg:col-span-6 lg:col-start-7" aria-label="Footer">
+          <div>
+            <h3 class="text-ink-muted">Product</h3>
+            <ul class="mt-4 space-y-3">
+              <li><a class="rounded-control hover:underline" href={store}>Extension</a></li>
+              <li><a class="rounded-control hover:underline" href={`${base}viewer/`}>Viewer</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="text-ink-muted">Agents</h3>
+            <ul class="mt-4 space-y-3">
+              <li><a class="rounded-control hover:underline" href={`${repo}/tree/main/packages/cli#readme`}>CLI</a></li>
+              <li><a class="rounded-control hover:underline" href={`${repo}/tree/main/skills/blook`}>Skill</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="text-ink-muted">Project</h3>
+            <ul class="mt-4 space-y-3">
+              <li><a class="rounded-control hover:underline" href={repo}>GitHub</a></li>
+              <li><a class="rounded-control hover:underline" href={`${repo}/blob/main/PRIVACY.md`}>Privacy</a></li>
+              <li><a class="rounded-control hover:underline" href={`${repo}/issues`}>Issues</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <p class="py-8 text-sm text-ink-muted">
+        © 2026 Cyrill Brito. Chrome only. <a class="rounded-control underline underline-offset-4" href={`${repo}/releases/tag/v${root.version}`}
+          >v{root.version} release notes</a
+        >
+      </p>
     </div>
   </footer>
 </Base>
 
 <script>
-  // Copy the install command. The button text says how it went, and the status next to it tells screen readers.
+  // Copy the install command. The button says how it went, and the status next to it tells screen readers.
   for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    const label = btn.querySelector('span')!;
     const status = btn.nextElementSibling!;
     btn.addEventListener('click', async () => {
       const ok = await navigator.clipboard.writeText(btn.dataset.copy!).then(
         () => true,
         () => false,
       );
-      btn.textContent = status.textContent = ok ? 'Copied' : 'Copy failed';
-      setTimeout(() => (btn.textContent = 'Copy'), 1500);
+      label.textContent = status.textContent = ok ? 'Copied' : 'Copy failed';
+      setTimeout(() => (label.textContent = 'Copy'), 1500);
     });
   }
 </script>

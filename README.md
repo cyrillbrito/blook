@@ -1,6 +1,6 @@
 # Blook
 
-Blook is a Chrome extension that records what happens in your browser while you talk, so a person or a coding agent can replay it later.
+Blook is a Chrome extension that records what you do and say in your browser, so a person or a coding agent can replay it later: to fix a bug, or to turn a flow into a test.
 
 Website, and a viewer that opens a recording in your browser: https://cyrillbrito.github.io/blook/
 

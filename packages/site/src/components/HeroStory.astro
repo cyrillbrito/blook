@@ -1,0 +1,600 @@
+---
+// The hero picture, a story in three parts played once on load (about 5 s), then at rest:
+//   1. a checkout page being recorded, with Blook's pill ticking;
+//   2. your voice, on the ground under the page (never inside it): "I click Pay, and nothing happens.";
+//   3. the click on Pay ("Paying…"), Stop, and the ZIP.
+// The resting state is the end of the story, so reduced motion and no script show all of it. The page is a wireframe
+// of the real demo (packages/store/demo-checkout), light in both themes like the real UI, so its colours are fixed.
+import ZipArt from './ZipArt.astro';
+import Icon from './Icon.astro';
+import iconUrl from '@blook/ui/icon.svg?url';
+---
+
+<div
+  id="story"
+  class="story bg-lit"
+  role="img"
+  aria-label="A checkout page being recorded with Blook's pill. You say: I click Pay, and nothing happens. You click Pay, then Stop, and get one ZIP file."
+>
+  <div class="win" aria-hidden="true">
+    <div class="win__bar"><i></i><i></i><i></i><span>localhost:4318/checkout</span><img src={iconUrl} alt="" width="18" height="18" /></div>
+    <div class="shop"><i></i><span class="sk"></span></div>
+    <div class="panels">
+      <div class="pnl">
+        <span class="sk sk--h"></span>
+        <span class="sk lbl"></span><span class="in"><span class="sk"></span></span>
+        <span class="sk lbl"></span><span class="in"><span class="sk"></span></span>
+        <span class="in"><span class="sk short"></span></span>
+        <span class="pay">
+          <span class="idle">Pay €38.50</span><span class="busy">Paying…</span>
+          <svg class="cur" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" fill="#0f172a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+        </span>
+      </div>
+      <div class="pnl pnl--order">
+        <span class="sk sk--h"></span>
+        <span class="row"><span class="sk"></span><span class="sk"></span></span>
+        <span class="row"><span class="sk"></span><span class="sk"></span></span>
+        <span class="row tot"><span class="sk"></span><span class="sk"></span></span>
+      </div>
+    </div>
+    <!-- Blook's recording pill, drawn from the extension's pill: the record dot, the time, the mic, Stop -->
+    <div class="pill">
+      <span class="dot"></span><span class="t" data-clock>0:14</span><Icon name="mic" class="size-4 text-slate-400" /><span class="stop">Stop</span>
+    </div>
+  </div>
+  <div class="voice" aria-hidden="true">
+    <span class="voice__who"><Icon name="mic" class="size-4.5" /></span>
+    <span class="voice__wave"><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="voice__words"
+      >“{['I', 'click', 'Pay,', 'and', 'nothing', 'happens.'].map((w, i) => <>{i > 0 && ' '}<span class="w" style={`--i:${i}`}>{w}</span></>)}”</span
+    >
+  </div>
+  <div class="got" aria-hidden="true">
+    <ZipArt class="got__zip" />
+    <div><b>blook-2026-12-12_14-38.zip</b><span>Saved when you press Stop</span></div>
+  </div>
+  <button class="again" type="button" aria-label="Play the animation again"><Icon name="replay" class="size-4" /></button>
+</div>
+<script is:inline>
+  // Play the story as soon as the picture exists, so its resting picture never flashes first. Not under reduced motion.
+  (() => {
+    const story = document.getElementById('story');
+    const clock = story.querySelector('[data-clock]');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let timers = [];
+    const play = () => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      story.classList.remove('is-playing', 'is-done');
+      void story.offsetWidth;
+      story.classList.add('is-playing');
+      [10, 11, 12, 13, 14].forEach((s, i) => timers.push(setTimeout(() => (clock.textContent = `0:${s}`), i * 950)));
+      timers.push(setTimeout(() => story.classList.add('is-done'), 4800));
+    };
+    play();
+    story.querySelector('.again').addEventListener('click', play);
+  })();
+</script>
+
+<style>
+  .story {
+    --rec: var(--color-recording);
+    position: relative;
+    height: 100%;
+    min-height: 260px;
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+  .win {
+    position: absolute;
+    inset: 32px 32px 200px;
+    background: #f7f5f2;
+    color: #1c1917;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.16),
+      0 30px 60px -30px rgb(0 0 0 / 0.5);
+    font-size: 13px;
+  }
+  .win__bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    background: #eceef1;
+    border-bottom: 1px solid #dde1e5;
+  }
+  .win__bar i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #c4c9cf;
+  }
+  .win__bar span {
+    margin-left: 8px;
+    flex: 1;
+    background: #fff;
+    border-radius: 99px;
+    padding: 5px 12px;
+    font: 400 12px/1 var(--font-mono);
+    color: #475569;
+  }
+  .shop {
+    height: 34px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 20px;
+    background: #fff;
+    border-bottom: 1px solid #e7e2dc;
+  }
+  .shop i {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #c2410c;
+  }
+  .sk {
+    display: block;
+    height: 9px;
+    border-radius: 5px;
+    background: #e2ddd6;
+  }
+  .shop .sk {
+    width: 110px;
+    background: #d6d0c8;
+  }
+  .panels {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 18px;
+    padding: 28px;
+  }
+  .pnl {
+    background: #fff;
+    border: 1px solid #e7e2dc;
+    border-radius: 10px;
+    padding: 20px;
+    display: grid;
+    gap: 11px;
+    align-content: start;
+  }
+  .pnl .sk--h {
+    width: 45%;
+    height: 13px;
+    background: #cfc8bf;
+    margin-bottom: 4px;
+  }
+  .in {
+    height: 38px;
+    border: 1px solid #d6d0c8;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+  }
+  .in .sk {
+    width: 55%;
+    background: #e7e2dc;
+  }
+  .in .short {
+    width: 30%;
+  }
+  .lbl {
+    width: 22%;
+    height: 7px;
+  }
+  .pay {
+    position: relative;
+    margin-top: 8px;
+    height: 44px;
+    border-radius: 6px;
+    background: #1c1917;
+    color: #fff;
+    font-weight: 600;
+    font-size: 14.5px;
+    display: grid;
+    place-items: center;
+  }
+  .pay > span {
+    grid-area: 1 / 1;
+  }
+  .busy {
+    opacity: 0;
+  }
+  .cur {
+    position: absolute;
+    right: 26%;
+    bottom: -10px;
+    width: 22px;
+    height: 22px;
+    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .row .sk:first-child {
+    width: 58%;
+  }
+  .row .sk:last-child {
+    width: 18%;
+  }
+  .tot .sk {
+    background: #cfc8bf;
+    height: 11px;
+  }
+  .pill {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 5px 0 14px;
+    border-radius: 999px;
+    background: #0f172a;
+    color: #fff;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 10px 30px -8px rgb(15 23 42 / 0.6);
+  }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #64748b;
+  }
+  .t {
+    font-variant-numeric: tabular-nums;
+  }
+  .stop {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--color-recording-strong);
+  }
+  .stop::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    background: #fff;
+  }
+  .voice {
+    position: absolute;
+    z-index: 2;
+    left: 32px;
+    bottom: 120px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: calc(100% - 64px);
+    padding: 10px 18px 10px 10px;
+    border-radius: 999px;
+    background: #0f0f0f;
+    color: #fff;
+    box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.55);
+  }
+  .voice__who {
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--rec);
+    display: grid;
+    place-items: center;
+  }
+  .voice__wave {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 22px;
+    flex: none;
+  }
+  .voice__wave i {
+    width: 3px;
+    height: 100%;
+    border-radius: 2px;
+    background: #dafa9c;
+    transform: scaleY(var(--s, 0.5));
+  }
+  .voice__wave i:nth-child(1) {
+    --s: 0.35;
+  }
+  .voice__wave i:nth-child(2) {
+    --s: 0.8;
+  }
+  .voice__wave i:nth-child(3) {
+    --s: 0.55;
+  }
+  .voice__wave i:nth-child(4) {
+    --s: 1;
+  }
+  .voice__wave i:nth-child(5) {
+    --s: 0.45;
+  }
+  .voice__words {
+    font-size: 16px;
+    font-weight: 500;
+    font-style: italic;
+    white-space: nowrap;
+  }
+  .got {
+    position: absolute;
+    z-index: 3;
+    right: 32px;
+    bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 18px 12px 12px;
+    background: #fff;
+    color: #0f172a;
+    border-radius: 12px;
+    box-shadow:
+      0 0 0 1px rgb(15 23 42 / 0.14),
+      0 24px 50px -20px rgb(0 0 0 / 0.55);
+    font-size: 13px;
+  }
+  .got :global(.got__zip) {
+    width: 38px;
+    height: 48px;
+    flex: none;
+  }
+  .got b {
+    display: block;
+    font: 400 13.5px/1.3 var(--font-mono);
+  }
+  .got span {
+    color: #475569;
+  }
+  .again {
+    position: absolute;
+    z-index: 4;
+    left: 12px;
+    bottom: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgb(15 15 15 / 0.55);
+    color: #fff;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.3s,
+      background 0.2s;
+  }
+  .again:hover {
+    background: rgb(15 15 15 / 0.8);
+  }
+  .story.is-done .again {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* The story. Each step holds its start until its delay (fill both) and ends on the resting picture above. */
+  @media (prefers-reduced-motion: no-preference) {
+    .is-playing .dot {
+      background: var(--rec);
+      animation: blink 1s ease-in-out 4 both;
+    }
+    .is-done .dot {
+      background: #64748b;
+    }
+    .is-playing .voice {
+      animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s both;
+    }
+    .is-playing .voice__wave i {
+      animation: talk 0.32s ease-in-out 0.5s 7 alternate both;
+    }
+    .is-playing .voice__wave i:nth-child(2n) {
+      animation-delay: 0.62s;
+    }
+    .is-playing .w {
+      animation: word 0.25s ease-out both;
+      animation-delay: calc(0.6s + var(--i) * 0.2s);
+    }
+    .is-playing .cur {
+      animation: glide 0.6s cubic-bezier(0.3, 0.7, 0.2, 1) 2s both;
+    }
+    .is-playing .pay {
+      animation: press 0.5s ease 2.7s both;
+    }
+    .is-playing .busy {
+      animation: busy 0.9s steps(1) 2.75s both;
+    }
+    .is-playing .idle {
+      animation: idle 0.9s steps(1) 2.75s both;
+    }
+    .is-playing .stop {
+      animation: stop 0.35s ease 3.8s both;
+    }
+    .is-playing .got {
+      animation: pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1.2) 4.1s both;
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0.3;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes talk {
+    from {
+      transform: scaleY(0.25);
+    }
+    to {
+      transform: scaleY(var(--s));
+    }
+  }
+  @keyframes word {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes glide {
+    from {
+      transform: translate(90px, 70px);
+      opacity: 0;
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+  @keyframes press {
+    30% {
+      transform: scale(0.96);
+      background: #44403c;
+    }
+  }
+  @keyframes busy {
+    0% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes idle {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes stop {
+    40% {
+      transform: scale(0.9);
+      filter: brightness(1.25);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.92);
+    }
+  }
+
+  /* Narrower pictures drop the order panel and the second fields, so Pay stays in view. */
+  @media (min-width: 1024px) and (max-width: 1199px) {
+    .panels {
+      grid-template-columns: 1fr;
+      padding: 20px;
+    }
+    .pnl--order,
+    .lbl,
+    .in ~ .in,
+    .voice__wave {
+      display: none;
+    }
+    .voice__words {
+      font-size: 14.5px;
+      white-space: normal;
+    }
+  }
+  @media (max-width: 1023px) {
+    .story {
+      height: 560px;
+    }
+    .win {
+      inset: 24px 24px 200px;
+    }
+    .voice {
+      left: 24px;
+    }
+    .got {
+      right: 24px;
+      bottom: 24px;
+    }
+  }
+  @media (max-width: 639px) {
+    .story {
+      height: 300px;
+    }
+    .win {
+      inset: 12px 12px 120px;
+    }
+    .panels {
+      grid-template-columns: 1fr;
+      padding: 12px;
+    }
+    .pnl {
+      padding: 12px;
+      gap: 8px;
+    }
+    .pnl--order,
+    .in,
+    .lbl {
+      display: none;
+    }
+    .pay {
+      margin-top: 0;
+    }
+    .pill {
+      right: 8px;
+      bottom: auto;
+      top: 44px;
+      height: 34px;
+    }
+    .t,
+    .pill :global(svg) {
+      display: none;
+    }
+    .stop {
+      height: 26px;
+    }
+    .voice {
+      left: 12px;
+      bottom: 64px;
+      padding: 6px 12px 6px 6px;
+      gap: 8px;
+    }
+    .voice__who {
+      width: 28px;
+      height: 28px;
+    }
+    .voice__wave {
+      display: none;
+    }
+    .voice__words {
+      font-size: 13.5px;
+      white-space: normal;
+    }
+    .got {
+      right: 12px;
+      bottom: 12px;
+      padding: 6px 12px 6px 8px;
+    }
+    .got :global(.got__zip) {
+      width: 24px;
+      height: 30px;
+    }
+    .got b {
+      font-size: 12.5px;
+    }
+    .got span {
+      display: none;
+    }
+    .again {
+      left: 8px;
+    }
+  }
+</style>

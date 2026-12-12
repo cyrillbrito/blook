@@ -6,7 +6,7 @@ Every film is a HyperFrames project in `films/<film>/`. Rendered files go to `ou
 
 Blook is a Chrome extension that records what happens in your browser while you talk, so a person or a coding agent can replay it later.
 
-- Tagline on the site: **"Record your browser while you talk."**
+- Tagline on the site: **"Record what you do and say."** The films still open on the earlier one, "Record your browser while you talk."
 - Promo tile line: **"Narrated browser recordings for coding agents"**
 - Click the Blook icon and press Record, use your web app, and narrate: walk through a flow, point with the mouse, describe a bug. Press Stop and get one ZIP file.
 - A recording holds: a DOM replay of the page (mouse moves, clicks, scrolls, typing), HTTP requests and responses, WebSocket messages, console logs and errors, and your voice transcribed word by word. All on **one shared clock**.

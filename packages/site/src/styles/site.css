@@ -3,7 +3,99 @@
 @import '@blook/ui/theme.css';
 @import '@blook/viewer/styles.css';
 
+/* dark: follows the home page's theme toggle (<html data-theme="dark">), not the OS. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* The home page's own palette, light and dark (Base.astro sets <html data-theme>). The viewer at /viewer keeps the
+   product palette above. Near-black and warm white with one lime accent; the lime is a fill, never text on white. */
+@theme inline {
+  --color-page: var(--site-page);
+  --color-page-raised: var(--site-raised);
+  --color-ink: var(--site-ink);
+  --color-ink-muted: var(--site-muted);
+  --color-rule: var(--site-rule);
+  --color-rule-strong: var(--site-rule-strong);
+  --color-lime: var(--site-lime);
+  --color-lime-hover: var(--site-lime-hover);
+  --color-lime-ink: #0f0f0f;
+  /* The ZIP section turns the page over: dark on a light page, white on a dark one. */
+  --color-flip: var(--site-flip);
+  --color-flip-raised: var(--site-flip-raised);
+  --color-flip-ink: var(--site-flip-ink);
+  --color-flip-muted: var(--site-flip-muted);
+  --color-flip-rule: var(--site-flip-rule);
+  /* The terminal stays dark in both themes. */
+  --color-term: #161616;
+  --color-term-rule: #2a2a2a;
+  --color-term-ink: #d6d6d6;
+  --color-term-dim: #8c8c8c;
+  --color-term-key: #9cc9ff;
+  --color-term-str: #f0c78a;
+  --color-term-err: #ff7a59;
+  --color-term-prompt: #dafa9c;
+}
 @theme {
+  --font-display: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --text-hero: clamp(2.5rem, 1.4rem + 4.2vw, 4.75rem);
+  --text-hero--line-height: 1;
+  --text-section: clamp(1.875rem, 1.3rem + 2.2vw, 3rem);
+  --text-section--line-height: 1.08;
+  --tracking-display: -0.035em;
   /* The hero's timeline card: a hairline and a soft lift. */
   --shadow-card: 0 1px 0 var(--color-line), 0 12px 32px -16px rgb(15 23 42 / 0.28);
+}
+
+:root {
+  --site-page: #fafaf7;
+  --site-raised: #efefe9;
+  --site-ink: #0f0f0f;
+  --site-muted: #5c5c57;
+  --site-rule: #e4e4dc;
+  --site-rule-strong: #cfcfc6;
+  --site-lime: #c8f06e;
+  --site-lime-hover: #b9e255;
+  --site-flip: #0f0f0f;
+  --site-flip-raised: #1a1a1a;
+  --site-flip-ink: #ffffff;
+  --site-flip-muted: #a3a3a3;
+  --site-flip-rule: #2c2c2c;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --site-page: #0f0f0f;
+  --site-raised: #1a1a1a;
+  --site-ink: #ffffff;
+  --site-muted: #9a9a9a;
+  --site-rule: #262626;
+  --site-rule-strong: #3a3a3a;
+  --site-lime: #dafa9c;
+  --site-lime-hover: #e6fbb9;
+  --site-flip: #ffffff;
+  --site-flip-raised: #f1f1ec;
+  --site-flip-ink: #0f0f0f;
+  --site-flip-muted: #5f5f5f;
+  --site-flip-rule: #dcdcd4;
+}
+/* On the home page the focus outline follows the page ink, so it shows on both themes and on the lime. */
+:root[data-theme] :focus-visible {
+  outline-color: var(--site-ink);
+}
+:root[data-theme] .bg-flip :focus-visible {
+  outline-color: var(--site-flip-ink);
+}
+
+/* The hero fills the first screen under the header, within reason on very tall or short windows. */
+@utility h-hero {
+  height: clamp(40rem, calc(100svh - 4rem), 56rem);
+}
+/* The lit sage ground behind product pictures (the hero story, the Replay screenshot): still, no animation. */
+@utility bg-lit {
+  background:
+    radial-gradient(110% 80% at 85% 100%, #a8bd95 0%, transparent 62%), radial-gradient(90% 70% at 0% 0%, #e3e9dc 0%, transparent 70%),
+    #cdd6c6;
+  [data-theme='dark'] & {
+    background:
+      radial-gradient(110% 80% at 85% 100%, #46563a 0%, transparent 62%), radial-gradient(90% 70% at 0% 0%, #242a20 0%, transparent 70%),
+      #171a15;
+  }
 }

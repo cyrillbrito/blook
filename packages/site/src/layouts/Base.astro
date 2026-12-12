@@ -1,19 +1,25 @@
 ---
-// Page shell: head, the header with the logo, and the stylesheet.
+// Page shell: the head and the stylesheet. The home page brings its own header (SiteHeader.astro) and its light and
+// dark themes; the viewer (bare) fills the window and keeps the product's light palette.
 import '../styles/site.css';
 import iconUrl from '@blook/ui/icon.svg?url';
-import { STORE_URL } from '../links';
-import shareImage from '../../../store/images/screenshot-1-timeline.png';
+import shareImage from '../assets/replay-checkout.png';
 
 interface Props {
   title: string;
   description: string;
-  /** The viewer fills the window, so it gets no header. */
+  /** The viewer: no theme, the product palette. */
   bare?: boolean;
 }
 const { title, description, bare } = Astro.props;
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const url = new URL(Astro.url.pathname, Astro.site);
+// The theme before the first paint: the saved choice (SiteHeader's toggle), else the OS. ?theme= is for screenshots.
+const themeScript = `(() => {
+  const q = new URLSearchParams(location.search).get('theme');
+  let t = q || localStorage.getItem('blook-theme');
+  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+})();`;
 ---
 
 <!doctype html>
@@ -34,23 +40,17 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href={url} />
     <link rel="icon" type="image/svg+xml" href={iconUrl} />
-  </head>
-  <body class="overflow-x-clip bg-surface text-fg antialiased">
     {
       !bare && (
-        <header class="border-b border-line">
-          <nav class="mx-auto flex h-14 max-w-5xl items-center gap-4 px-5 text-sm whitespace-nowrap sm:gap-5">
-            <a href={base} class="mr-auto flex items-center gap-2 font-semibold">
-              <img src={iconUrl} alt="" width="22" height="22" />
-              Blook
-            </a>
-            <a href={`${base}viewer/`} class="rounded-control hover:underline">Viewer</a>
-            <a href={STORE_URL} class="rounded-control hover:underline">Chrome Web Store</a>
-            <a href="https://github.com/cyrillbrito/blook" class="rounded-control hover:underline">GitHub</a>
-          </nav>
-        </header>
+        <>
+          <meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)" />
+          <meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)" />
+          <script is:inline set:html={themeScript} />
+        </>
       )
     }
+  </head>
+  <body class:list={['overflow-x-clip antialiased', bare ? 'bg-surface text-fg' : 'bg-page text-ink']}>
     <slot />
   </body>
 </html>

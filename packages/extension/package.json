@@ -1,7 +1,7 @@
 {
   "name": "@blook/extension",
   "private": true,
-  "description": "Record your browser while you talk: page replay, network, console and your voice in one local ZIP for developers and coding agents.",
+  "description": "Record what you do and say in Chrome: the page, network, console and your voice in one local ZIP for developers and coding agents.",
   "type": "module",
   "scripts": {
     "dev": "wxt",

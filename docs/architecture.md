@@ -25,7 +25,7 @@ The code is a Bun workspaces monorepo.
 | `viewer` | The React viewer and the ZIP or folder loader. No extension APIs, so the extension and the website both host it. |
 | `extension` | The WXT extension. `entrypoints/` holds each page and script, `lib/` the capture, storage, messages and export. |
 | `cli` | The `blook` replay CLI, built as one binary. See [packages/cli/README.md](../packages/cli/README.md). |
-| `site` | The website on GitHub Pages: the landing page and `/viewer`. |
+| `site` | The website on GitHub Pages: the landing page and `/viewer`. The landing page has its own light and dark palette and a theme toggle (`src/styles/site.css`); `/viewer` keeps the product palette. |
 | `store` | Not a package: the Chrome Web Store listing, privacy answers and images. See [packages/store/README.md](../packages/store/README.md). |
 | `videos` | Marketing films made with HyperFrames. See [packages/videos/README.md](../packages/videos/README.md). |
 
