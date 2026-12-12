@@ -45,7 +45,7 @@ import iconUrl from '@blook/ui/icon.svg?url';
     </div>
     <!-- Blook's recording pill, drawn from the extension's pill: the record dot, the time, the mic, Stop -->
     <div class="pill">
-      <span class="dot"></span><span class="t" data-clock>0:05</span><Icon name="mic" class="size-4 text-slate-400" /><span class="stop"
+      <span class="dot"></span><span class="t" data-clock>0:04</span><Icon name="mic" class="size-4 text-slate-400" /><span class="stop"
         >Stop<svg class="cur" viewBox="0 0 24 24"
           ><path d="M5 3l14 8-6 1.5L10 19z" fill="#0f172a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"></path></svg
         ></span
@@ -101,14 +101,23 @@ import iconUrl from '@blook/ui/icon.svg?url';
       const to = at;
       return mouse.animate([{ transform: `translate(${from[0]}px, ${from[1]}px)` }, { transform: `translate(${to[0]}px, ${to[1]}px)` }], {
         duration: ms,
-        easing: 'cubic-bezier(.45,0,.2,1)',
+        easing: 'cubic-bezier(.33,0,.15,1)',
       }).finished;
     };
-    const press = (el) =>
-      Promise.all([
-        el.animate([{ transform: 'scale(1)' }, { transform: 'scale(.93)' }, { transform: 'scale(1)' }], 220).finished,
-        mouse.animate([{ scale: 1 }, { scale: 0.85 }, { scale: 1 }], 220).finished,
+    // A click: the cursor settles, then presses about its tip (the scale sits in the same transform as its position, so
+    // it never drifts), and the button gives a little under it.
+    const press = async (el) => {
+      await wait(120);
+      const pos = `translate(${at[0]}px, ${at[1]}px)`;
+      await Promise.all([
+        mouse.animate([{ transform: `${pos} scale(1)` }, { transform: `${pos} scale(.86)` }, { transform: `${pos} scale(1)` }], {
+          duration: 240,
+          easing: 'ease-in-out',
+        }).finished,
+        el.animate([{ transform: 'scale(1)' }, { transform: 'scale(.96)' }, { transform: 'scale(1)' }], { duration: 240, easing: 'ease-in-out' })
+          .finished,
       ]);
+    };
     const play = async () => {
       const me = ++run;
       const live = () => me === run;
@@ -129,11 +138,12 @@ import iconUrl from '@blook/ui/icon.svg?url';
           story.classList.add('rec');
           let s = 0;
           ticking = setInterval(() => (clock.textContent = `0:${String(++s).padStart(2, '0')}`), 1000);
-          return wait(700);
+          return wait(600);
         },
-        () => (story.classList.add('talk'), wait(2100)),
-        () => move($('.pay'), 800), () => press($('.pay')),
-        () => (story.classList.add('paying'), wait(1100)),
+        // Like a person: you start talking as you reach for Pay, and click it as you say "Pay".
+        () => (story.classList.add('talk'), move($('.pay'), 650)),
+        () => press($('.pay')),
+        () => (story.classList.add('paying'), wait(1300)),
         () => (story.classList.remove('paying'), move($('.stop'), 700)), () => press($('.stop')),
         () => {
           clearInterval(ticking);

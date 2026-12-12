@@ -1,5 +1,5 @@
 ---
-// The home page's header: the logo, section links, the theme toggle and Add to Chrome. Sticky, with one hairline.
+// The home page's header: the logo, Viewer and GitHub, the theme toggle and Add to Chrome. Sticky, with one hairline.
 import iconUrl from '@blook/ui/icon.svg?url';
 import chrome from '../assets/chrome.svg';
 import Icon from './Icon.astro';
@@ -10,17 +10,14 @@ const link = 'rounded-control text-ink hover:underline underline-offset-4';
 ---
 
 <header class="sticky top-0 z-10 border-b border-rule bg-page">
-  <nav class="mx-auto flex h-16 max-w-7xl items-center gap-6 px-6 text-base font-medium whitespace-nowrap" aria-label="Main">
+  <nav class="mx-auto flex h-16 max-w-7xl items-center gap-4 px-6 sm:gap-6 text-base font-medium whitespace-nowrap" aria-label="Main">
     <a href={`${base}#top`} class="mr-auto flex items-center gap-2 rounded-control text-xl font-medium tracking-tight">
       <img src={iconUrl} alt="" width="24" height="24" />
       Blook
     </a>
-    <div class="hidden items-center gap-6 md:flex">
-      <a class={link} href="#replay">Replay</a>
-      <a class={link} href="#agents">Agents</a>
-      <a class={link} href="#zip">Format</a>
+    <div class="flex items-center gap-4 sm:gap-6">
       <a class={link} href={`${base}viewer/`}>Viewer</a>
-      <a class:list={[link, 'flex items-center gap-1.5']} href={REPO_URL}><Icon name="github" class="size-4.5" />GitHub</a>
+      <a class:list={[link, 'flex items-center gap-1.5']} href={REPO_URL}><Icon name="github" class="size-5 sm:size-4.5" /><span class="max-sm:sr-only">GitHub</span></a>
     </div>
     <button
       type="button"

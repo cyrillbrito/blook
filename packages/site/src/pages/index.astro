@@ -14,6 +14,25 @@ import { REPO_URL as repo, STORE_URL as store } from '../links';
 import root from '../../../../package.json' with { type: 'json' };
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const title = 'Blook: record what you do and say in your browser';
+const description =
+  'Blook is a free, open-source Chrome extension that records the page, network, console and your voice in one ZIP. Replay it, or hand it to a coding agent.';
+// Structured data for search engines: what Blook is, that it's free, and where to get it.
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Blook',
+  description,
+  url: new URL(base, Astro.site).href,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Google Chrome',
+  softwareVersion: root.version,
+  downloadUrl: store,
+  installUrl: store,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  author: { '@type': 'Person', name: 'Cyrill Brito' },
+  sameAs: [repo],
+};
 const install = 'curl -fsSL https://raw.githubusercontent.com/cyrillbrito/blook/main/install.sh | sh';
 
 // The bundle folder, as `unzip -l` would list it (docs/bundle-format.md).
@@ -52,16 +71,13 @@ const link =
   'inline-flex items-center gap-2 rounded-control font-medium underline decoration-rule-strong underline-offset-4 hover:decoration-current';
 ---
 
-<Base
-  title="Blook: record what you do and say in the browser"
-  description="A free Chrome extension that saves the page, network, console and your voice in one ZIP. Replay it, or let a coding agent fix a bug or write a test."
->
+<Base title={title} description={description} schema={schema}>
   <SiteHeader />
   <main id="top">
     <section class:list={[wrap, 'grid gap-x-6 gap-y-10 pt-10 pb-12 sm:pt-14 lg:h-hero lg:grid-cols-12 lg:pb-16']} aria-labelledby="hero-h">
       <div class="lg:col-span-5">
         <p class="text-sm text-ink-muted">
-          Free and open source. <a class="rounded-control text-ink underline decoration-rule-strong underline-offset-4" href={`${repo}/releases/tag/v${root.version}`}
+          A free, open-source Chrome extension. <a class="rounded-control text-ink underline decoration-rule-strong underline-offset-4" href={`${repo}/releases/tag/v${root.version}`}
             >Version {root.version}</a
           >
         </p>
