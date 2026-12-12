@@ -63,7 +63,8 @@
         color: #57534e;
         margin: 14px 0 6px;
       }
-      input {
+      input,
+      select {
         width: 100%;
         height: 42px;
         border: 1px solid #d6d0c8;
@@ -113,12 +114,12 @@
     <main>
       <form class="panel" id="pay">
         <h1>Checkout</h1>
-        <label for="email">Email</label><input id="email" type="email" autocomplete="off" /> <label for="card">Card number</label
-        ><input id="card" inputmode="numeric" autocomplete="off" />
-        <div class="row">
-          <div><label for="exp">Expiry</label><input id="exp" autocomplete="off" /></div>
-          <div><label for="cvc">CVC</label><input id="cvc" autocomplete="off" /></div>
-        </div>
+        <label for="email">Email</label><input id="email" type="email" autocomplete="off" />
+        <label for="delivery">Delivery</label>
+        <select id="delivery">
+          <option value="standard">Standard, 2 to 4 days, free</option>
+          <option value="express">Express, next day, €6.00</option>
+        </select>
         <button id="paybtn" type="submit">Pay €38.50</button>
       </form>
       <aside class="panel">
@@ -146,7 +147,7 @@
         const res = await fetch('/api/pay', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ email: email.value, card: card.value, exp: exp.value, cvc: cvc.value, amount: 38.5 }),
+          body: JSON.stringify({ email: email.value, delivery: delivery.value, amount: 38.5 }),
         });
         const body = await res.json();
         // The planted bug: a failure is only logged, so the page looks as if nothing happened.

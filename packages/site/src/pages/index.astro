@@ -47,22 +47,6 @@ const files = [
   ['audio/', 'Your microphone'],
 ];
 
-// The terminal in the agents section, as HTML: the CLI's and jq's real output on the recorded checkout demo.
-const term = `<span class="hidden sm:inline"><span class="text-term-dim"># what is in the recording</span>
-<span class="text-term-prompt">$</span> blook info bug.zip
-{ <span class="text-term-key">"duration"</span>: <span class="text-term-str">"00:20.996"</span>, <span class="text-term-key">"url"</span>: <span class="text-term-str">"http://localhost:4318/checkout"</span>, … }
-
-</span><span class="text-term-dim"># every console error, with its time</span>
-<span class="text-term-prompt">$</span> jq -c '.[] | select(.source=="console" and .level=="error") | {t, text}' console.json
-{ <span class="text-term-key">"t"</span>: 13880, <span class="text-term-key">"text"</span>: <span class="text-term-err">"Payment failed (500): Missing field: card_token"</span> }
-
-<span class="text-term-dim"># what the mouse was over</span>
-<span class="text-term-prompt">$</span> blook pointer bug.zip 00:13.7
-{ <span class="text-term-key">"tag"</span>: <span class="text-term-str">"button"</span>, <span class="text-term-key">"id"</span>: <span class="text-term-str">"paybtn"</span>, <span class="text-term-key">"text"</span>: <span class="text-term-str">"Paying…"</span> }
-
-<span class="text-term-dim"># the page at that moment</span>
-<span class="text-term-prompt">$</span> blook screenshot bug.zip 00:13.7`;
-
 const wrap = 'mx-auto max-w-7xl px-6';
 const h2 = 'font-display text-section font-medium tracking-display text-balance';
 const primary = 'inline-flex h-12 items-center justify-center gap-2.5 rounded-control bg-lime px-6 font-medium text-lime-ink hover:bg-lime-hover';
@@ -108,7 +92,7 @@ const link =
             formats={['avif', 'webp']}
             widths={[640, 1280, 1920, replay.width]}
             sizes="(min-width: 1280px) 1200px, calc(100vw - 3rem)"
-            alt="The Blook viewer on a recorded checkout: the replayed page on the left with Paying on its button; on the right the timeline of speech, clicks and inputs, with the failed POST /api/pay and its console error, Payment failed (500): Missing field: card_token, selected and explained below"
+            alt="The Blook viewer on a recorded checkout: the replayed page on the left with Paying on its button; on the right the timeline of speech, clicks and inputs, with the failed POST /api/pay and its console error, Payment failed (500): Missing field: shipping_method, selected and explained below"
             class="w-full min-w-176 rounded-t-card shadow-card"
           />
           <div class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-linear-to-b from-transparent to-page"></div>
@@ -121,29 +105,36 @@ const link =
         <div class="lg:col-span-5">
           <h2 id="agents-h" class={h2}>Blook for coding agents</h2>
           <p class="mt-6 text-lg">
-            Hand your agent the ZIP. The skill reads the JSON with jq, and the CLI rebuilds the page, so the agent sees the screen and the element under
-            the mouse at any second.
+            Hand your agent the ZIP and ask. The skill reads the recording, and the CLI shows it the page at any second.
           </p>
           <div class="mt-8 flex flex-wrap gap-x-8 gap-y-3">
             <a class={link} href="#install">Install the CLI<Icon name="arrow" class="size-4" /></a>
             <a class={link} href={`${repo}/tree/main/skills/blook`}><Icon name="github" class="size-4.5" />Read the skill</a>
           </div>
         </div>
-        <!-- Real output: the CLI and jq on the recorded checkout demo. -->
+        <!-- One question and the answer the recording gives (the checkout demo: packages/store/demo-checkout). -->
         <div
-          class="overflow-hidden rounded-card border border-term-rule bg-term font-mono text-sm leading-7 text-term-ink lg:col-span-6 lg:col-start-7 lg:text-base"
+          class="self-start overflow-hidden rounded-card border border-term-rule bg-term text-term-ink lg:col-span-6 lg:col-start-7"
           role="img"
-          aria-label="A terminal: an agent runs blook info, a jq query for console errors that returns Payment failed (500): Missing field: card_token, and blook pointer at 13.7 seconds, which returns the Pay button"
+          aria-label="A chat with a coding agent. You: Pay does nothing on the checkout page, here is the recording. The agent: at 0:13.6 you clicked Pay; POST /api/pay returned 500, Missing field: shipping_method; the form sends delivery instead, and the page only logs the error."
         >
           <div class="flex h-10 items-center gap-2 border-b border-term-rule px-4 text-xs text-term-dim" aria-hidden="true">
             <i class="size-2.5 rounded-full bg-term-rule"></i><i class="size-2.5 rounded-full bg-term-rule"></i><i
               class="size-2.5 rounded-full bg-term-rule"></i>
-            <span class="ml-1">your agent</span>
+            <span class="ml-1">your coding agent</span>
           </div>
-          <pre
-            class="p-5 break-words whitespace-pre-wrap sm:p-7"
-            aria-hidden="true"
-            set:html={term}></pre>
+          <div class="grid gap-6 p-6 text-base leading-relaxed sm:p-8" aria-hidden="true">
+            <p>
+              <span class="block text-sm text-term-prompt">You</span>
+              Pay does nothing on the checkout page. Here's the recording: <span class="font-mono text-sm text-term-str">checkout.zip</span>
+            </p>
+            <p>
+              <span class="block text-sm text-term-key">Agent</span>
+              At 0:13.6 you clicked Pay. <span class="font-mono text-sm">POST /api/pay</span> returned 500:{' '}
+              <span class="text-term-err">Missing field: shipping_method</span>. The form sends <span class="font-mono text-sm">delivery</span> instead, and the page
+              only logs the error, so nothing shows.
+            </p>
+          </div>
         </div>
       </div>
     </section>

@@ -17,7 +17,8 @@ const EXT = join(ROOT, 'packages/extension/.output/chrome-mv3');
 const OUT = '/tmp/blook-capture-checkout';
 const CHROME = process.env.CHROME;
 const VIEWER = process.env.VIEWER ?? 'http://localhost:4392/blook/viewer/';
-const APP = 'http://localhost:4318/checkout';
+// The demo runs on port 4318; Chrome maps shop.example.com to it, so the recording shows a public-looking address.
+const APP = 'http://shop.example.com/checkout';
 if (!CHROME) throw new Error('Set CHROME to the Chrome for Testing binary (branded Chrome no longer loads unpacked extensions).');
 
 // playwright-core is a dependency of the CLI, not of this folder.
@@ -31,7 +32,7 @@ mkdirSync(join(OUT, 'zip'), { recursive: true });
 const RATE = 48000;
 const LINES: [number, string][] = [
   [1.5, "I'm on the checkout page with two bags of coffee."],
-  [5.5, 'Now I type my email and card number.'],
+  [5.5, 'Now I type my email and pick a delivery.'],
   [12.5, 'I click Pay, and nothing happens.'],
   [16.5, 'No error message. The button just comes back.'],
 ];
@@ -71,7 +72,12 @@ const launch = (profile: string, opts: Record<string, unknown> = {}, args: strin
     executablePath: CHROME,
     headless: false,
     ...opts,
-    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, ...args],
+    args: [
+      `--disable-extensions-except=${EXT}`,
+      `--load-extension=${EXT}`,
+      '--host-resolver-rules=MAP shop.example.com:80 127.0.0.1:4318',
+      ...args,
+    ],
   });
 
 // 2. Record the story: a plain message saves, a message with an emoji fails (500 and console.error),
@@ -107,13 +113,11 @@ const launch = (profile: string, opts: Record<string, unknown> = {}, args: strin
   await app.mouse.move(500, 300, { steps: 20 });
   await at(5);
   await clickAt('#email', 60);
-  await app.keyboard.type('sam@example.com', { delay: 45 });
-  await clickAt('#card', 60);
-  await app.keyboard.type('4242 4242 4242 4242', { delay: 40 });
-  await clickAt('#exp', 40);
-  await app.keyboard.type('09/28', { delay: 60 });
-  await clickAt('#cvc', 40);
-  await app.keyboard.type('123', { delay: 80 });
+  await app.keyboard.type('sam@example.com', { delay: 60 });
+  await at(9);
+  await app.locator('#delivery').selectOption('express');
+  await app.waitForTimeout(800);
+  await app.locator('#delivery').selectOption('standard');
   await at(13.5);
   await clickAt('#paybtn');
   await at(16);
@@ -143,12 +147,13 @@ console.log((await $`unzip -p ${zip} '*/transcript.json'`.json()).segments.map((
   const browser = await chromium.launch({ executablePath: CHROME });
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
   await page.goto(VIEWER);
-  await page.evaluate(() => document.querySelector('astro-dev-toolbar')?.remove());
   await page.locator('input[type=file]').first().setInputFiles(zip);
   await page.waitForTimeout(2500);
   await page.getByText('console.error: Payment failed').first().click();
   await page.mouse.move(1270, 10);
   await page.waitForTimeout(800);
+  // A dev server's toolbar, if VIEWER points at one.
+  await page.evaluate(() => document.querySelector('astro-dev-toolbar')?.remove());
   await page.screenshot({ path: join(OUT, 'viewer-checkout.png') });
   await browser.close();
 }
