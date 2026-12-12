@@ -5,6 +5,8 @@ import timeline from '../../../store/images/screenshot-1-timeline.png';
 import popup from '../../../store/images/screenshot-4-popup.png';
 import badge from '../../../store/images/chrome-web-store-badge.png';
 import { STORE_URL as store } from '../links';
+// One version for the product, in the root package.json: the release the site was built from.
+import root from '../../../../package.json' with { type: 'json' };
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const repo = 'https://github.com/cyrillbrito/blook';
@@ -169,9 +171,14 @@ const shot = 'rounded-card border border-line shadow-sm';
         formats={['avif', 'webp']}
         widths={[640, 960, timeline.width]}
         sizes="(min-width: 1024px) 984px, calc(100vw - 2.5rem)"
-        alt="The Blook viewer: the page replay on the left, the timeline of clicks, requests and console errors on the right"
+        alt="The Blook viewer: the page replay in a browser window on the left; on the right the timeline of speech, clicks, requests and WebSocket messages, with a failed POST and its console error selected and explained below"
         class:list={[shot, 'mt-10 w-full']}
       />
+      <p class="mt-6 max-w-3xl text-muted">
+        Open it in the extension's Replay page or the <a class={link} href={`${base}viewer/`}>web viewer</a>. Pick a row and the replay jumps to that
+        moment, with a plain summary first and the raw JSON one click away. It works from the keyboard too: Space plays, the arrow keys step and move
+        through a list.
+      </p>
     </section>
 
     <section class={section}>
@@ -294,7 +301,7 @@ blook transcribe blook-2026-11-03_21-12-51.zip</code></pre>
           <ol class="mt-2 list-decimal space-y-1 pl-5 text-muted">
             <li>Open <a class={link} href={store}>Blook on the Chrome Web Store</a>.</li>
             <li>Click <strong class="font-medium text-fg">Add to Chrome</strong>.</li>
-            <li>Pin Blook from the puzzle icon, and click it to start recording.</li>
+            <li>Pin Blook from the puzzle icon, and click it to start recording, or press Alt+Shift+R.</li>
           </ol>
           <!-- The official badge (developer.chrome.com/docs/webstore/branding): unmodified, and always links to the listing. -->
           <a href={store} class="mt-5 -ml-3 inline-block rounded-control">
@@ -303,7 +310,7 @@ blook transcribe blook-2026-11-03_21-12-51.zip</code></pre>
           <p class="mt-4 text-muted">Chrome keeps it up to date.</p>
         </div>
         <div>
-          <p class="font-medium">For a coding agent to read recordings, on macOS or Linux:</p>
+          <p class="font-medium">For a coding agent to read recordings, on macOS or Linux x64:</p>
           <div class="mt-2 flex items-stretch overflow-hidden rounded-card border border-line-strong bg-surface-sunken">
             <pre class="min-w-0 flex-1 overflow-x-auto px-4 py-3 font-mono text-sm"><code>{install}</code></pre>
             <button type="button" data-copy={install} class={copyBtn}>Copy</button>
@@ -318,6 +325,7 @@ blook transcribe blook-2026-11-03_21-12-51.zip</code></pre>
   <footer class="border-t border-line">
     <div class="mx-auto flex max-w-5xl flex-wrap gap-x-6 gap-y-2 px-5 py-8 text-sm text-muted">
       <span>Blook is free and open source. Chrome only.</span>
+      <a class={link} href={`${repo}/releases/tag/v${root.version}`}>v{root.version} release notes</a>
       <a class={link} href={store}>Chrome Web Store</a>
       <a class={link} href={repo}>GitHub</a>
       <a class={link} href={`${repo}/issues`}>Issues</a>

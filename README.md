@@ -44,7 +44,7 @@ In the viewer, Space plays and pauses, and ←/→ step 1 second (5 with Shift).
 
 ## For coding agents
 
-To let your coding agent read recordings, run this once on macOS or Linux:
+To let your coding agent read recordings, run this once on macOS or Linux (x64):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/cyrillbrito/blook/main/install.sh | sh

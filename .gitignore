@@ -7,3 +7,4 @@ dist/
 *.zip
 !packages/cli/test/fixtures/*.zip
 .astro/
+*.bun-build
