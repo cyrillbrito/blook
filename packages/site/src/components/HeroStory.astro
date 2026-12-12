@@ -28,7 +28,6 @@ import iconUrl from '@blook/ui/icon.svg?url';
         <span class="in"><span class="sk short"></span></span>
         <span class="pay">
           <span class="idle">Pay €38.50</span><span class="busy">Paying…</span>
-          <svg class="cur" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" fill="#0f172a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"></path></svg>
         </span>
       </div>
       <div class="pnl pnl--order">
@@ -46,7 +45,11 @@ import iconUrl from '@blook/ui/icon.svg?url';
     </div>
     <!-- Blook's recording pill, drawn from the extension's pill: the record dot, the time, the mic, Stop -->
     <div class="pill">
-      <span class="dot"></span><span class="t" data-clock>0:05</span><Icon name="mic" class="size-4 text-slate-400" /><span class="stop">Stop</span>
+      <span class="dot"></span><span class="t" data-clock>0:05</span><Icon name="mic" class="size-4 text-slate-400" /><span class="stop"
+        >Stop<svg class="cur" viewBox="0 0 24 24"
+          ><path d="M5 3l14 8-6 1.5L10 19z" fill="#0f172a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"></path></svg
+        ></span
+      >
     </div>
   </div>
   <div class="voice" aria-hidden="true">
@@ -75,7 +78,7 @@ import iconUrl from '@blook/ui/icon.svg?url';
     const $ = (sel) => story.querySelector(sel);
     const mouse = $('.mouse');
     const clock = $('[data-clock]');
-    const states = ['is-playing', 'is-done', 'popup-open', 'rec', 'talk', 'paying', 'stopped', 'zip'];
+    const states = ['is-playing', 'is-done', 'ran', 'popup-open', 'rec', 'talk', 'paying', 'stopped', 'zip'];
     let run = 0;
     let ticking;
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -87,16 +90,18 @@ import iconUrl from '@blook/ui/icon.svg?url';
     };
     let at = [0, 0];
     const place = ([x, y]) => {
+      x -= 6;
+      y -= 3.5;
       at = [x, y];
       mouse.style.transform = `translate(${x}px, ${y}px)`;
     };
     const move = (el, ms) => {
-      const to = spot(el);
       const from = at;
-      place(to);
+      place(spot(el));
+      const to = at;
       return mouse.animate([{ transform: `translate(${from[0]}px, ${from[1]}px)` }, { transform: `translate(${to[0]}px, ${to[1]}px)` }], {
         duration: ms,
-        easing: 'cubic-bezier(.3,.7,.2,1)',
+        easing: 'cubic-bezier(.45,0,.2,1)',
       }).finished;
     };
     const press = (el) =>
@@ -111,12 +116,12 @@ import iconUrl from '@blook/ui/icon.svg?url';
       story.classList.remove(...states);
       story.classList.add('is-playing');
       clock.textContent = '0:00';
-      const win = $('.win').getBoundingClientRect();
-      const box = story.getBoundingClientRect();
-      place([win.left - box.left + win.width * 0.45, win.top - box.top + win.height * 0.55]);
+      // Start a short way below and left of the Blook icon, so the first move is quick.
+      const [x, y] = spot($('.ext'));
+      place([Math.max(12, x - 110), y + 70]);
       const beats = [
-        () => wait(800),
-        () => move($('.ext'), 800), () => press($('.ext')),
+        () => wait(350),
+        () => move($('.ext'), 450), () => press($('.ext')),
         () => (story.classList.add('popup-open'), wait(600)),
         () => move($('.popup__start'), 600), () => press($('.popup__start')),
         () => {
@@ -142,7 +147,7 @@ import iconUrl from '@blook/ui/icon.svg?url';
         if (!live()) return;
       }
       story.classList.remove('is-playing');
-      story.classList.add('is-done');
+      story.classList.add('is-done', 'ran');
     };
     play();
     $('.again').addEventListener('click', play);
@@ -277,12 +282,15 @@ import iconUrl from '@blook/ui/icon.svg?url';
   .busy {
     opacity: 0;
   }
+  .stop {
+    position: relative;
+  }
   .cur {
     position: absolute;
-    right: 26%;
-    bottom: -10px;
-    width: 22px;
-    height: 22px;
+    left: 55%;
+    top: 55%;
+    width: 28px;
+    height: 28px;
     filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
   }
   .row {
@@ -527,16 +535,19 @@ import iconUrl from '@blook/ui/icon.svg?url';
     z-index: 5;
     left: 0;
     top: 0;
-    width: 22px;
-    height: 22px;
-    filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
+    width: 28px;
+    height: 28px;
+    /* presses scale it about its tip, so the tip stays on what it clicks */
+    transform-origin: 5px 3px;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.4));
     pointer-events: none;
     display: none;
   }
-  .is-playing .mouse {
+  /* once the story has run, the moving cursor stays where it ended (on Stop) instead of the resting one */
+  :is(.is-playing, .ran) .mouse {
     display: block;
   }
-  .is-playing .cur {
+  :is(.is-playing, .ran) .cur {
     display: none;
   }
   .pill,
